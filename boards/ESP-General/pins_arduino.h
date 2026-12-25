@@ -15,9 +15,9 @@ static const uint8_t RX = 44;
 #define SERIAL_TX 43
 #define SERIAL_RX 44
 
-// ── I2C  (SDA=8, SCL=18)  -> OLED SSD1106G + PN532 + Si5351 ─────────────────
+// ── I2C  (SDA=8, SCL=9)  -> OLED SSD1106G + PN532 + Si5351 ─────────────────
 #define GROVE_SDA 8
-#define GROVE_SCL 18
+#define GROVE_SCL 9
 
 // Si5351 clock generator (I2C addr 0x60, same bus)
 #define HAS_SI5351 1
@@ -42,7 +42,7 @@ static const uint8_t SS   = SPI_SS_PIN;
 #ifndef USE_CC1101_VIA_SPI
 #define USE_CC1101_VIA_SPI
 #endif
-#define CC1101_GDO0_PIN  9
+#define CC1101_GDO0_PIN  14
 #define CC1101_SS_PIN    10
 #ifndef CC1101_MOSI_PIN
 #define CC1101_MOSI_PIN  SPI_MOSI_PIN
@@ -55,7 +55,7 @@ static const uint8_t SS   = SPI_SS_PIN;
 #endif
 
 // ── MicroSD ──────────────────────────────────────────────────────────────────
-#define SDCARD_CS    14
+#define SDCARD_CS    21
 #ifndef SDCARD_MOSI
 #define SDCARD_MOSI  SPI_MOSI_PIN
 #endif
@@ -74,18 +74,18 @@ static const uint8_t SS   = SPI_SS_PIN;
 //
 // RC522 rides the shared SPI bus (MOSI/SCK/MISO above) and only needs its own
 // chip-select. GPIO10 is already the CC1101 CS, so give the RC522 a dedicated one:
-#define RFID2_SS_PIN   21
+#define RFID2_SS_PIN   15
 // 125 kHz EM4100 reader is a 9600-baud UART module. SERIAL_RX/TX here are the
 // USB-UART debug lines, so point rfid125 at free GPIOs instead:
-#define RFID125_RX_PIN 17   // reader DATA/TX  -> ESP RX
-#define RFID125_TX_PIN 42   // ESP TX -> reader (most read-only readers ignore it)
+#define RFID125_RX_PIN 42   // reader DATA/TX  -> ESP RX
+#define RFID125_TX_PIN 48   // ESP TX -> reader (most read-only readers ignore it)
 
 // ── NRF24L01 #1 ──────────────────────────────────────────────────────────────
 #ifndef USE_NRF24_VIA_SPI
 #define USE_NRF24_VIA_SPI
 #endif
-#define NRF24_CE_PIN   4
-#define NRF24_SS_PIN   5
+#define NRF24_CE_PIN   40
+#define NRF24_SS_PIN   41
 #ifndef NRF24_MOSI_PIN
 #define NRF24_MOSI_PIN SPI_MOSI_PIN
 #endif
@@ -97,12 +97,12 @@ static const uint8_t SS   = SPI_SS_PIN;
 #endif
 
 // ── NRF24L01 #2 (MouseJack inject - not yet used) ───────────────────────────
-#define NRF24_2_CE_PIN   6
-#define NRF24_2_SS_PIN   7
+#define NRF24_2_CE_PIN   1
+#define NRF24_2_SS_PIN   2
 
 // ── IR ───────────────────────────────────────────────────────────────────────
-#define RXLED   1   // VS1838B OUT
-#define TXLED   2   // IR LED TX
+#define RXLED   17   // VS1838B OUT
+#define TXLED   18   // IR LED TX
 #define LED_ON  HIGH
 #define LED_OFF LOW
 
@@ -110,8 +110,8 @@ static const uint8_t SS   = SPI_SS_PIN;
 // Generic default is the Grove pins, which are the OLED/PN532/Si5351 I2C bus here.
 // Use the only pins the RF TX/RX menu offers (RF_TX_PINS / RF_RX_PINS in ESP-General.ini),
 // which are shared with IR.
-#define RF_TX_DEFAULT 2
-#define RF_RX_DEFAULT 1
+#define RF_TX_DEFAULT 18
+#define RF_RX_DEFAULT 17
 
 // ── Buzzer ───────────────────────────────────────────────────────────────────
 #define BUZZ_PIN 47
@@ -119,12 +119,12 @@ static const uint8_t SS   = SPI_SS_PIN;
 // ── Buttons (active-LOW, wired to GND, internal pull-up) ────────────────────
 #define HAS_5_BUTTONS
 #define BTN_ALIAS "\"OK\""
-#define SEL_BTN  40   // OK / SEL
-#define UP_BTN   15   // UP
-#define DW_BTN   16   // DOWN
+#define SEL_BTN  6   // OK / SEL
+#define UP_BTN   4   // UP
+#define DW_BTN   5   // DOWN
 #define L_BTN    38   // LEFT  (PrevPress)
 #define R_BTN    39   // RIGHT (NextPress)
-#define ESC_BTN  41   // BACK / ESC
+#define ESC_BTN  7   // BACK / ESC
 #define BTN_ACT  LOW
 
 // ── OLED SSD1106G / SH1106 (1.3", 128×64, I2C) ───────────────────────────────
@@ -160,7 +160,7 @@ static const uint8_t SS   = SPI_SS_PIN;
 // GPIO 45-46 : Strapping
 //
 // Note: the ESP32-S3 has GPIO 0-21 and 26-48 only — GPIO 22-25 do NOT exist.
-// Free GPIOs on this board: 17, 21, 42, 48. The optional RFID add-ons above
-// claim 17/21/42, leaving GPIO 48 spare.
+// Custom breadboard pin map. microSD, NRF24, buzzer, LEFT and RIGHT are not fitted:
+// they are parked on pins that have no wires.
 
 #endif /* Pins_Arduino_h */

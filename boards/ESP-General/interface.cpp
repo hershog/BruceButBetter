@@ -35,6 +35,9 @@ void _setup_gpio() {
 #endif
     pinMode(SDCARD_CS, OUTPUT);
     digitalWrite(SDCARD_CS, HIGH);
+    // RC522 shares the SPI bus: keep it deselected until it is used
+    pinMode(RFID2_SS_PIN, OUTPUT);
+    digitalWrite(RFID2_SS_PIN, HIGH);
 
     // EXT0 wake-up leaves UP in RTC mode; return it to the digital GPIO driver.
     rtc_gpio_deinit(static_cast<gpio_num_t>(UP_BTN));
@@ -114,8 +117,8 @@ void InputHandler(void) {
 
 /***************************************************************************************
 ** Function name: powerOff()
-** Description:   Deep sleep, wake up with the UP button (GPIO15).
-**                On the ESP32-S3 only RTC GPIOs 0-21 can wake the chip, so OK (GPIO40)
+** Description:   Deep sleep, wake up with the UP button (GPIO4).
+**                On the ESP32-S3 only RTC GPIOs 0-21 can wake the chip, so OK (GPIO6)
 **                cannot be used as the wake-up button.
 ***************************************************************************************/
 void powerOff() {
@@ -125,7 +128,7 @@ void powerOff() {
     // Going to sleep with UP held would wake the chip again immediately.
     while (digitalRead(UP_BTN) == BTN_ACT) delay(10);
     if (esp_sleep_enable_ext0_wakeup(wakePin, 0) != ESP_OK) {
-        Serial.println("powerOff: UP (GPIO15) cannot be set as wake-up pin");
+        Serial.println("powerOff: UP (GPIO4) cannot be set as wake-up pin");
         requestCompactMenuRedraw();
         return;
     }
